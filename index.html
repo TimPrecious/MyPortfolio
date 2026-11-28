@@ -92,9 +92,21 @@
         <div class="section-heading">
           <div class="section-label"><span>field notes</span></div>
           <h2 id="projects-title" class="section-title">Check out<br><em>projects I've worked on.</em></h2>
-          <p>A curated selection of three projects showcasing my recent front-end development work, creative explorations, and experiments in design and interactive experiences.</p>
+          <p>Browse my front-end projects, creative explorations, and experiments in design and interactive experiences.</p>
         </div>
-        <div class="project-grid" id="projectGrid"></div>
+        <div class="project-carousel" id="projectCarousel" role="region" aria-roledescription="carousel"
+          aria-label="Projects">
+          <div class="project-grid" id="projectGrid" role="group" aria-label="Project slides"
+            aria-keyshortcuts="ArrowLeft ArrowRight" aria-describedby="projectCarouselHint" tabindex="0"></div>
+          <div class="project-carousel-controls">
+            <button class="project-carousel-button" id="previousProject" type="button" aria-label="Previous project"
+              disabled><i class="bx bx-left-arrow-alt" aria-hidden="true"></i> previous</button>
+            <p class="project-count" id="projectCount" aria-live="polite" aria-atomic="true"></p>
+            <button class="project-carousel-button" id="nextProject" type="button" aria-label="Next project"><i
+                class="bx bx-right-arrow-alt" aria-hidden="true"></i> next</button>
+          </div>
+          <p class="project-carousel-hint" id="projectCarouselHint">Use the buttons, swipe, or left and right arrow keys to explore.</p>
+        </div>
       </div>
     </section>
 
@@ -133,6 +145,7 @@
           <div class="section-label"><span>notes from the process</span></div>
           <h2 id="blog-title" class="section-title">Things I’m<br><em>thinking about.</em></h2>
           <p>Small observations from learning, building, and occasionally arguing with a semicolon.</p>
+          <a class="blog-link" href="https://precioustim555.substack.com" target="_blank" rel="noopener noreferrer">visit my Substack <i class="bx bx-right-arrow-alt" aria-hidden="true"></i></a>
         </div>
         <div class="blog-grid" id="blogGrid"></div>
       </div>

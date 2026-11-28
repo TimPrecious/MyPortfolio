@@ -14,12 +14,19 @@ document.querySelectorAll('.about-card .body-copy').forEach((paragraph, index) =
 });
 
 // Rendering from data keeps project cards and skill tags consistent and easy to edit.
-document.querySelector('#projectGrid').innerHTML = data.projects.map(project => {
+const projectGrid = document.querySelector('#projectGrid');
+const projectCarousel = document.querySelector('#projectCarousel');
+const projectCount = document.querySelector('#projectCount');
+const previousProject = document.querySelector('#previousProject');
+const nextProject = document.querySelector('#nextProject');
+projectGrid.innerHTML = data.projects.map((project, index) => {
     const hasLiveSite = project.live && project.live !== '#';
     const projectUrl = hasLiveSite ? project.live : project.code && project.code !== '#' ? project.code : '';
     const hasProjectUrl = Boolean(projectUrl);
     const projectTarget = hasProjectUrl ? 'target="_blank" rel="noopener noreferrer"' : '';
-    const previewImage = `<img src="${project.image}" alt="${project.title} project preview" loading="lazy">`;
+    const previewImage = project.image
+        ? `<img src="${project.image}" alt="${project.title} project preview" loading="lazy">`
+        : `<div class="project-preview-placeholder" role="img" aria-label="${project.title} preview coming soon"><i class="bx bx-image" aria-hidden="true"></i><span>preview coming soon</span></div>`;
     const preview = hasProjectUrl
         ? `<a class="project-preview-link" href="${projectUrl}" ${projectTarget}>${previewImage}</a>`
         : previewImage;
@@ -33,10 +40,72 @@ document.querySelector('#projectGrid').innerHTML = data.projects.map(project => 
         ? `<a href="${project.code}" target="_blank" rel="noopener noreferrer">Code <i class="bx bxl-github" aria-hidden="true"></i></a>`
         : '';
 
-    return `<article class="project-card"><div class="clipping-top"><span>cut / paste / repeat</span></div><div class="project-preview">${preview}</div><div class="project-content"><h3>${title}</h3><p>${project.description}</p><ul class="tag-list">${project.tags.map(tag => `<li>${tag}</li>`).join('')}</ul><div class="project-links">${liveLink}${codeLink}</div></div></article>`;
+    return `<article class="project-card" role="group" aria-roledescription="slide" aria-label="Project ${index + 1} of ${data.projects.length}: ${project.title}"><div class="clipping-top"><span>cut / paste / repeat</span></div><div class="project-preview">${preview}</div><div class="project-content"><h3>${title}</h3><p>${project.description}</p><ul class="tag-list">${project.tags.map(tag => `<li>${tag}</li>`).join('')}</ul><div class="project-links">${liveLink}${codeLink}</div></div></article>`;
 }).join('');
+
+const projectSlides = Array.from(projectGrid.querySelectorAll('.project-card'));
+let currentProjectIndex = 0;
+let projectScrollFrame = 0;
+
+function updateProjectCarousel() {
+    if (!projectSlides.length) {
+        projectCount.textContent = 'No projects yet';
+        previousProject.disabled = true;
+        nextProject.disabled = true;
+        return;
+    }
+
+    currentProjectIndex = Math.min(
+        projectSlides.length - 1,
+        Math.max(0, Math.round(projectGrid.scrollLeft / projectGrid.clientWidth))
+    );
+    projectCount.textContent = `Project ${currentProjectIndex + 1} of ${projectSlides.length}`;
+    previousProject.disabled = currentProjectIndex === 0;
+    nextProject.disabled = currentProjectIndex === projectSlides.length - 1;
+}
+
+function goToProject(index) {
+    projectGrid.scrollTo({
+        left: index * projectGrid.clientWidth,
+        behavior: reducedMotion.matches ? 'auto' : 'smooth'
+    });
+}
+
+previousProject.addEventListener('click', () => goToProject(currentProjectIndex - 1));
+nextProject.addEventListener('click', () => goToProject(currentProjectIndex + 1));
+projectGrid.addEventListener('scroll', () => {
+    if (!projectScrollFrame) {
+        projectScrollFrame = window.requestAnimationFrame(() => {
+            projectScrollFrame = 0;
+            updateProjectCarousel();
+        });
+    }
+}, { passive: true });
+projectCarousel.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+    if (event.target.matches('input, textarea, select, [contenteditable="true"]')) return;
+
+    if (event.key === 'ArrowLeft' && currentProjectIndex > 0) {
+        event.preventDefault();
+        goToProject(currentProjectIndex - 1);
+    } else if (event.key === 'ArrowRight' && currentProjectIndex < projectSlides.length - 1) {
+        event.preventDefault();
+        goToProject(currentProjectIndex + 1);
+    }
+});
+window.addEventListener('resize', () => {
+    if (projectSlides.length) {
+        projectGrid.scrollTo({ left: currentProjectIndex * projectGrid.clientWidth, behavior: 'auto' });
+        updateProjectCarousel();
+    }
+}, { passive: true });
+updateProjectCarousel();
+
 document.querySelector('#skillGroups').innerHTML = data.skillGroups.map(group => `<div class="skill-group"><h3>${group.title}</h3><ul>${group.items.map(item => `<li><i class="bx bx-check" aria-hidden="true"></i>${item}</li>`).join('')}</ul></div>`).join('');
-document.querySelector('#blogGrid').innerHTML = data.blogPosts.map(post => `<article class="blog-card"><p class="blog-date">${post.date}</p><h3>${post.title}</h3><p class="blog-excerpt">${post.excerpt}</p><ul class="tag-list">${post.tags.map(tag => `<li>${tag}</li>`).join('')}</ul><a class="blog-link" href="#contact">read the next note <i class="bx bx-right-arrow-alt" aria-hidden="true"></i></a></article>`).join('');
+document.querySelector('#blogGrid').innerHTML = data.blogPosts.map(post => {
+    const postUrl = post.url || data.substackUrl;
+    return `<article class="blog-card"><p class="blog-date">${post.date}</p><h3>${post.title}</h3><p class="blog-excerpt">${post.excerpt}</p><ul class="tag-list">${post.tags.map(tag => `<li>${tag}</li>`).join('')}</ul><a class="blog-link" href="${postUrl}" target="_blank" rel="noopener noreferrer">read on Substack <i class="bx bx-right-arrow-alt" aria-hidden="true"></i></a></article>`;
+}).join('');
 
 // The toggle stores the choice so returning visitors get the same print treatment.
 function setTheme(theme) {
